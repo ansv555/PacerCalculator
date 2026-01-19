@@ -33,7 +33,7 @@
         ss = (hh*3600)+(mm*60);
         paces = Math.floor(ss/dis);
         if((dis>999)&&(split==true)){
-            print = '<table width="250" align="center"><tr><td class="bbd">Too far.<br>You should use vehicle instead.</td></tr></table>';
+            print = '<table width="250" align="center"><tr><td class="bbd">Too far.<br>You should use vehicle instead</td></tr></table>';
         }else if(paces==0){
             print = '<table width="211" align="center"><tr><td class="bbd">Wait for Data</td></tr></table>';
         }else if((isNaN(paces))||(paces<0)||(dis<=0)){
