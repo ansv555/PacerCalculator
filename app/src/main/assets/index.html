@@ -1,0 +1,101 @@
+<html lang="en">
+<title>Pacer Calculator</title>
+<style>
+    html,body,p,br,table,td,tr,img,a,input,textarea,ul,li,h1,h2,h3,h4,h5,h6{
+        font-size: 16px;
+        font-family: Arial;
+    }
+    .bbd{
+      border: 1px solid #000000;
+      border-collapse: collapse;
+      text-align:center;
+    }
+</style>
+<script>
+    function addDis(dis){
+        document.pacer.dis.value = dis;
+    }
+    function secToTime(ss){
+        hour = Math.floor(ss/3600);
+        min = Math.floor((ss-(hour*3600))/60);
+        sec = ss-(hour*3600)-(min*60);
+        if(min<10){
+            min = "0"+min;
+        }
+        if(sec<10){
+            sec = "0"+sec;
+        }
+        out = hour+":"+min+":"+sec;
+        return out;
+    }
+    function calPace(dis,hh,mm,split){
+        max_row = 22;
+        ss = (hh*3600)+(mm*60);
+        paces = Math.floor(ss/dis);
+        if((dis>999)&&(split==true)){
+            print = '<table width="250" align="center"><tr><td class="bbd">Too far.<br>You should use vehicle instead.</td></tr></table>';
+        }else if(paces==0){
+            print = '<table width="211" align="center"><tr><td class="bbd">Wait for Data</td></tr></table>';
+        }else if((isNaN(paces))||(paces<0)||(dis<=0)){
+            print = '<table width="211" align="center"><tr><td class="bbd">Data Error</td></tr></table>';
+        }else{
+            print = '<table align="center" style="border:0px;width:211px;"><tr><td align="center" style="background-color:#bac3f4;border:solid 1px #000000;">'+dis+' km<br>'+secToTime(ss)+'</td></tr></table><table align="center" style="border-collapse: collapse;" >';
+            print += '<tr style="background-color:#f4baf2;"><td class="bbd" style="width:100px;"><b>Pace</b></td><td class="bbd" style="width:100px;"><b>'+secToTime(paces)+'</b></td></tr>';
+            dis_full = Math.ceil(dis);
+            if((dis_full<=max_row)||(split==true)){
+                row = dis_full;
+                span = 1;
+            }else{
+                span = Math.ceil(dis_full/max_row);
+                row = Math.ceil(dis_full/span);
+            }
+            for(i=1;i<=row;i++){
+                km = span*i;
+                if(km<dis){
+                    km_show = km;
+                }else{
+                    km_show = dis;
+                }
+                time = secToTime(Math.ceil(paces*km_show));
+                if(i%2==0){
+                    bg = "#9ef9f4";
+                }else{
+                    bg = "#f0f7cb";
+                }
+                if(i==row){
+                    print += '<tr><td class="bbd" style="background-color:'+bg+';"><b>'+km_show+'</b></td><td class="bbd" style="background-color:'+bg+';"><b>'+time+'</b></td></tr>';
+                }else{
+                    print += '<tr><td class="bbd" style="background-color:'+bg+';">'+km_show+'</td><td class="bbd" style="background-color:'+bg+';">'+time+'</td></tr>';
+                }
+            }
+            print += '</table><table width="211" align="center"><tr><td></td></tr><tr><td style="text-align:center; background-color:#f6be95;" style="font-size:10px;">By Non</td></tr></table>';
+
+            document.getElementById("summary").innerHTML = print;
+        }
+        document.getElementById("summary").innerHTML = print;
+    }
+</script>
+<form name="pacer">
+    <table style="width:100%; text-align:center;">
+        <tr style="height:40px;">
+            <td colspan="3" style="text-align:center; font-size:16px; background-color:#daf5fc;"><b>Pacer Calculator</b></td>
+        </tr>
+        <tr style="height:40px;">
+            <td style="text-align:center; background-color:#bafcce; width:50%;"><b>Distance:</b></td><td style="text-align:center; background-color:#bafcce; width:40%;"><b>Time:</b></td><td style="text-align:center; background-color:#bafcce; width:10%;"><b>Split KM:</b></td>
+        </tr>
+        <tr style="height:40px;">
+            <td style="text-align:center; padding:5px; line-height:2;font-size:12px;">
+                <button onclick="addDis('10'); calPace(document.pacer.dis.value,document.pacer.hh.value,document.pacer.mm.value,document.pacer.split.checked); return false;" style="font-size:12px; width:35px; height:20px;">10k</button>
+                <button onclick="addDis('21.1'); calPace(document.pacer.dis.value,document.pacer.hh.value,document.pacer.mm.value,document.pacer.split.checked); return false;" style="font-size:12px; width:35px; height:20px;">Half</button>
+                <button onclick="addDis('42.195'); calPace(document.pacer.dis.value,document.pacer.hh.value,document.pacer.mm.value,document.pacer.split.checked); return false;" style="font-size:12px; width:35px; height:20px;">MRT</button>
+                <button onclick="addDis('100'); calPace(document.pacer.dis.value,document.pacer.hh.value,document.pacer.mm.value,document.pacer.split.checked); return false;" style="font-size:12px; width:35px; height:20px;">100k</button>
+                <br><label><input type="number" name="dis" onKeyUp="calPace(this.value,hh.value,mm.value,split.checked);" onChange="calPace(this.value,hh.value,mm.value,split.checked);" style="width:75px;" maxlength="7"></label> KM</td>
+            <td style="text-align:center; line-height:2;"><div style="width:50%;display:inline-block;text-align:right;">Hours: </div><div style="width:50%;display:inline-block;text-align:left;">&nbsp;<label><input type="number" name="hh" onKeyUp="calPace(dis.value,this.value,mm.value,split.checked);" onChange="calPace(dis.value,this.value,mm.value,split.checked);" style="width:50px;" maxlength="3"></label></div><br><div style="width:50%;display:inline-block;text-align:right;">Minutes: </div><div style="width:50%;display:inline-block;text-align:left;">&nbsp;<label><input type="number" name="mm" onKeyUp="calPace(dis.value,hh.value,this.value,split.checked);" onChange="calPace(dis.value,hh.value,this.value,split.checked);" style="width:50px;" maxlength="3"></label></div></td>
+            <td style="text-align:center; line-height:2;"><label><input type="checkbox" name="split" value="y" onClick="calPace(dis.value,hh.value,mm.value,this.checked);"></label></td>
+        </tr>
+    </table>
+
+</form>
+
+<div id="summary"></div>
+</html>
